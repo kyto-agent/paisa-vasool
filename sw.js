@@ -4,7 +4,7 @@
    The OCR engine is NOT cached on purpose, it is about 11 MB and only needed if
    you actually scan something. */
 
-var CACHE = 'paisa-vasool-v2';
+var CACHE = 'paisa-vasool-v3';
 
 var CORE = [
   './',

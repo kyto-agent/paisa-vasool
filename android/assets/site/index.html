@@ -195,6 +195,49 @@
       </div>
     </section>
 
+    <section class="sec sec-online" id="onlineSec">
+      <div class="sec-head">
+        <h2><span class="sec-num">02</span>Same pack online?</h2>
+        <p class="lede">These shops do not let a page read their prices, so tap one to open its search, check the price there, and put it in the box below. Delivery gets added in, because you pay it.</p>
+      </div>
+
+      <div class="shop-row">
+        <span class="presets-label">Search on</span>
+        <div class="shop-links" id="shopLinks">
+          <a class="shop" data-shop="blinkit" target="_blank" rel="noopener">Blinkit</a>
+          <a class="shop" data-shop="zepto" target="_blank" rel="noopener">Zepto</a>
+          <a class="shop" data-shop="bigbasket" target="_blank" rel="noopener">BigBasket</a>
+          <a class="shop" data-shop="instamart" target="_blank" rel="noopener">Instamart</a>
+          <a class="shop" data-shop="flipkart" target="_blank" rel="noopener">Flipkart</a>
+          <a class="shop" data-shop="amazon" target="_blank" rel="noopener">Amazon</a>
+          <a class="shop" data-shop="jiomart" target="_blank" rel="noopener">JioMart</a>
+        </div>
+      </div>
+      <p class="shop-hint" id="shopHint">Type a product name in a pack above and these open its search.</p>
+
+      <div class="online-box">
+        <div class="online-fields">
+          <label class="f"><span>Online price &#8377;</span>
+            <input class="num" id="onPrice" type="text" data-k="mrp" placeholder="240" inputmode="decimal" autocomplete="off" title="Rupees. ₹ and /- are fine." />
+          </label>
+          <label class="f f-pack"><span>Pack</span>
+            <div class="combo">
+              <input class="num" id="onSize" type="text" data-k="size" placeholder="1 kg" inputmode="decimal" autocomplete="off" title="Grams, or type 1 kg / 1.5 kg" />
+              <select id="onUnit" data-k="unit" aria-label="Online pack unit">
+                <option value="g">g</option>
+                <option value="ml">ml</option>
+                <option value="pc">pcs</option>
+              </select>
+            </div>
+          </label>
+          <label class="f"><span>Delivery &#8377;</span>
+            <input class="num" id="onFee" type="text" data-k="mrp" placeholder="0" inputmode="decimal" autocomplete="off" title="Leave it empty if there is no delivery fee." />
+          </label>
+        </div>
+        <div class="online-out" id="onlineOut"><span class="small">Put the price, pack size and delivery to see its price per 100 g.</span></div>
+      </div>
+    </section>
+
     <footer class="foot">
       <svg class="barcode" viewBox="0 0 150 38" preserveAspectRatio="none" role="img" aria-label="Barcode" focusable="false"><rect x="0" y="0" width="2" height="38"/><rect x="4" y="0" width="2" height="38"/><rect x="7" y="0" width="1" height="38"/><rect x="9" y="0" width="2" height="38"/><rect x="12" y="0" width="3" height="38"/><rect x="17" y="0" width="1" height="38"/><rect x="19" y="0" width="2" height="38"/><rect x="24" y="0" width="1" height="38"/><rect x="27" y="0" width="1" height="38"/><rect x="31" y="0" width="1" height="38"/><rect x="33" y="0" width="1" height="38"/><rect x="35" y="0" width="3" height="38"/><rect x="41" y="0" width="1" height="38"/><rect x="44" y="0" width="1" height="38"/><rect x="47" y="0" width="2" height="38"/><rect x="52" y="0" width="1" height="38"/><rect x="54" y="0" width="3" height="38"/><rect x="59" y="0" width="3" height="38"/><rect x="64" y="0" width="1" height="38"/><rect x="67" y="0" width="2" height="38"/><rect x="70" y="0" width="3" height="38"/><rect x="74" y="0" width="3" height="38"/><rect x="78" y="0" width="3" height="38"/><rect x="83" y="0" width="2" height="38"/><rect x="88" y="0" width="2" height="38"/><rect x="93" y="0" width="3" height="38"/><rect x="99" y="0" width="2" height="38"/><rect x="103" y="0" width="1" height="38"/><rect x="106" y="0" width="4" height="38"/><rect x="112" y="0" width="1" height="38"/><rect x="115" y="0" width="3" height="38"/><rect x="121" y="0" width="2" height="38"/><rect x="126" y="0" width="2" height="38"/><rect x="129" y="0" width="1" height="38"/><rect x="133" y="0" width="1" height="38"/><rect x="136" y="0" width="1" height="38"/><rect x="140" y="0" width="2" height="38"/><rect x="143" y="0" width="4" height="38"/></svg>
       <p>Prices as you typed them. Nothing uploaded, no account, no ads. Just the maths the shelf hopes you skip.</p>

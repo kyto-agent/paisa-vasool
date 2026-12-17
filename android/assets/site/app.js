@@ -192,6 +192,104 @@
       '</div>';
   }
 
+  /* ---------- check it online ---------- */
+  var SHOPS = {
+    blinkit: 'https://blinkit.com/s/?q=',
+    zepto: 'https://www.zepto.com/search?query=',
+    bigbasket: 'https://www.bigbasket.com/ps/?q=',
+    instamart: 'https://www.swiggy.com/instamart/search?custom_back=true&query=',
+    flipkart: 'https://www.flipkart.com/search?q=',
+    amazon: 'https://www.amazon.in/s?k=',
+    jiomart: 'https://www.jiomart.com/search/'
+  };
+
+  function readOnline() {
+    var p = $('#onPrice'), s = $('#onSize'), u = $('#onUnit'), f = $('#onFee');
+    return {
+      price: p ? p.value : '',
+      size: s ? s.value : '',
+      unit: u ? u.value : 'g',
+      delivery: f ? f.value : ''
+    };
+  }
+
+  function packLabel(size, unit) {
+    var n = parseFloat(size) || 0;
+    if (unit === 'pc') return n + (n === 1 ? ' piece' : ' pieces');
+    var big = unit === 'g' ? 'kg' : 'L';
+    var small = unit === 'g' ? 'g' : 'ml';
+    if (n >= 1000) return (Math.round(n / 1000 * 100) / 100) + ' ' + big;
+    return n + ' ' + small;
+  }
+
+  function renderOnline() {
+    var A = readOffer('a');
+    var B = readOffer('b');
+    var res = Deal.compare(A, B);
+    var name = A.name || B.name || '';
+
+    $$('#shopLinks .shop').forEach(function (a) {
+      var base = SHOPS[a.getAttribute('data-shop')];
+      if (!base) return;
+      if (name) {
+        a.href = base + encodeURIComponent(name);
+        a.classList.remove('off');
+        a.removeAttribute('aria-disabled');
+      } else {
+        a.removeAttribute('href');
+        a.classList.add('off');
+        a.setAttribute('aria-disabled', 'true');
+      }
+    });
+
+    var hint = $('#shopHint');
+    if (hint) {
+      hint.textContent = name
+        ? 'Each one opens the search for "' + name + '" on that shop\u2019s own site.'
+        : 'Type a product name in a pack above and these open its search.';
+    }
+
+    var out = $('#onlineOut');
+    if (!out) return;
+    var on = readOnline();
+    var o = Deal.onlineSummary(on);
+    if (!o.unitPrice) {
+      out.innerHTML = '<span class="small">Put the price, pack size and delivery to see its price per ' + esc(o.perLabel) + '.</span>';
+      return;
+    }
+
+    var winOffer = null, w = null;
+    if (res.winner) {
+      winOffer = res.winner === 'a' ? A : B;
+      w = res.winner === 'a' ? res.a : res.b;
+    } else {
+      var ra = Deal.summarise(A), rb = Deal.summarise(B);
+      if (ra.unitPrice) { winOffer = A; w = ra; }
+      else if (rb.unitPrice) { winOffer = B; w = rb; }
+    }
+    var shop = w ? { unitPrice: w.unitPrice, perLabel: w.perLabel, unit: winOffer.unit } : null;
+    var vs = Deal.onlineVsShop(o, shop);
+    var shopName = winOffer && winOffer.name ? winOffer.name : 'the shop pack';
+
+    var html = '<span class="big">' + money(o.unitPrice) + ' <em>per ' + esc(o.perLabel) + '</em></span>';
+    html += '<span class="small">' +
+      (o.delivery > 0
+        ? money(o.price) + ' + ' + money(o.delivery) + ' delivery = ' + money(o.total)
+        : money(o.price) + ', no delivery') +
+      ' for ' + esc(packLabel(on.size, on.unit)) + '</span>';
+
+    if (vs.cheaper === true) {
+      html += '<span class="deal">' + pct1(vs.diffPct) + '% cheaper than ' + esc(shopName) + '</span>';
+    } else if (vs.cheaper === false) {
+      html += '<span class="deal red">' + esc(shopName) + ' is ' + pct1(vs.diffPct) + '% cheaper</span>';
+    } else if (vs.same) {
+      html += '<span class="deal muted">Same as ' + esc(shopName) + '</span>';
+    } else if (vs.note) {
+      html += '<span class="hint">' + esc(vs.note) + '</span>';
+    }
+    out.innerHTML = html;
+  }
+
   /* ---------- one render pass ---------- */
   function render() {
     syncExtras();
@@ -204,6 +302,7 @@
     var A = readOffer('a');
     var B = readOffer('b');
     renderResult(A, B, Deal.compare(A, B));
+    renderOnline();
   }
 
   /* ---------- state: save, restore, share ---------- */
@@ -592,7 +691,24 @@
       lines.push(res.note);
     }
 
+    var on = readOnline();
+    var o = Deal.onlineSummary(on);
+    if (o.unitPrice) {
+      lines.push('Online: ' + money(o.total) + ' for ' + packLabel(on.size, on.unit) +
+        ', ' + money(o.unitPrice) + ' per ' + o.perLabel +
+        (o.delivery > 0 ? ' (includes ' + money(o.delivery) + ' delivery)' : '') + '.');
+    }
+
     return lines.join('\n');
+  }
+
+  function clearOnline() {
+    ['#onPrice', '#onSize', '#onFee'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.value = '';
+    });
+    var u = $('#onUnit');
+    if (u) u.value = 'g';
   }
 
   function loadPreset(key) {
@@ -600,12 +716,14 @@
     if (!p) return;
     setOffer('a', p.a);
     setOffer('b', p.b);
+    clearOnline();
     render();
     save();
   }
 
   function clearAll() {
     SIDES.forEach(clearOffer);
+    clearOnline();
     render();
     save();
     toast('Cleared');
@@ -656,7 +774,7 @@
       return;
     }
     el.value = String(Math.round(n * map[1] * 1000) / 1000);
-    var box = el.closest('.offer');
+    var box = el.closest('.offer, .online-box');
     if (box) {
       var sel = $('[data-k="unit"]', box);
       if (sel) sel.value = map[0];

@@ -11,6 +11,7 @@ Paisa Vasool takes the price and the pack size off both packets and turns them i
 1. **Two packs, one shelf.** Type (or scan) each pack: size, price, how many you are buying, and the offer. Offers it understands: no offer, % off, rupees off the bill, buy X get Y free, % off the 2nd item. Each offer is rewritten as a flat discount ("buy 2 get 1 free = 33.3% off"), because that is the number the sticker is hiding.
 2. **The verdict.** A yellow shelf tag: which pack wins, the price per 100 g, how much less you pay, and a two-bar comparison. The losing pack gets a red **MEHENGA** stamp.
 3. **Scan a pack with the camera.** Tap *Scan pack A*, shoot the front panel, and if the offer is on a separate board, shoot that too. Up to four photos per pack, all read together. The fields are filled in and you can correct them.
+4. **Same pack online?** The grocery apps do not let a web page read their prices. Type the product name in a pack above and the buttons open that search on Blinkit, Zepto, BigBasket, Instamart, Flipkart, Amazon or JioMart. Then put the price you see, the pack size and the delivery fee in the online box: it works out the price per 100 g with delivery included and compares it with the cheaper shelf pack.
 
 The pack box takes whatever is printed on the pack: `1000`, `1 kg`, `1.5 kg`, `750g`, `2 L`, `500 ml`. Type a unit and it switches the dropdown and converts for you (1 kg becomes 1000 g, 2 L becomes 2000 ml). Prices take `120`, `₹120` or `520/-`.
 
@@ -33,7 +34,7 @@ On a phone, open the site in Chrome and choose **Add to Home screen** (or Share 
 
 There is also a small Android app (`android/paisa-vasool.apk`, about 70 KB, Android 7+). The yellow strip at the top of the page links to it. It carries the whole page inside itself, so it needs no internet and no home-screen install; the only online part is the photo scan, which downloads the OCR engine the first time.
 
-`sw.js` is a cache-first worker, versioned by the `CACHE` constant, so bump `paisa-vasool-v2` when the files change. Requests ending in `.apk` are passed straight to the browser so a download click never gets the cached page. The OCR engine is deliberately not cached: it is about 11 MB and only needed if you scan a pack.
+`sw.js` is a cache-first worker, versioned by the `CACHE` constant, so bump `paisa-vasool-v3` when the files change. Requests ending in `.apk` are passed straight to the browser so a download click never gets the cached page. The OCR engine is deliberately not cached: it is about 11 MB and only needed if you scan a pack.
 
 This needs a host that serves real files (Vercel, GitHub Pages, Netlify). It does **not** work on my own host, which serves every page from a sandboxed origin, so `serviceWorker.register()` throws there and the app just carries on without offline support.
 
@@ -57,7 +58,7 @@ Open `index.html`. That is the whole app.
 node test/deal.test.js
 ```
 
-25 checks: offer totals for every offer type, buy 2 get 1 free on 3/4/6 packs, the equivalent flat discount, price per 100 g, comparing two packs, unit mismatch.
+40 checks: offer totals for every offer type, buy 2 get 1 free on 3/4/6 packs, the equivalent flat discount, price per 100 g, comparing two packs, unit mismatch, offer hints, and the online price with delivery.
 
 ## Put it on Vercel
 

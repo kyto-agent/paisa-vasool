@@ -153,6 +153,42 @@
     return out;
   }
 
+  /* An online pack: the price you see on screen plus delivery, paid once. */
+  function onlineSummary(o) {
+    var price = num(o.price);
+    var size = num(o.size);
+    var unit = UNITS[o.unit] ? o.unit : 'g';
+    var fee = parseFloat(o.delivery);
+    if (!isFinite(fee) || fee < 0) fee = 0;
+    var out = { price: price, delivery: fee, total: 0, unitPrice: 0, perLabel: UNITS[unit].label, unit: unit };
+    if (!price || !size) return out;
+    out.total = price + fee;
+    out.unitPrice = out.total / size * UNITS[unit].factor;
+    return out;
+  }
+
+  /* How one online pack stacks up against one shop pack, per 100 g.
+     diffPct is the share of the dearer price, same as compare(). */
+  function onlineVsShop(online, shop) {
+    var out = { note: '', cheaper: null, same: false, diffPct: 0 };
+    if (!online || !online.unitPrice) return out;
+    if (!shop || !shop.unitPrice) return out;
+    if (online.unit !== shop.unit) {
+      out.note = 'That is measured in different units, so it cannot be compared with the shop pack.';
+      return out;
+    }
+    var low = Math.min(online.unitPrice, shop.unitPrice);
+    var high = Math.max(online.unitPrice, shop.unitPrice);
+    out.diffPct = (high - low) / high * 100;
+    if (out.diffPct < 0.05) {
+      out.same = true;
+      out.note = 'Same price per ' + online.perLabel + ' as the shop pack.';
+      return out;
+    }
+    out.cheaper = online.unitPrice < shop.unitPrice;
+    return out;
+  }
+
   var api = {
     offerTotal: offerTotal,
     equivalentDiscount: equivalentDiscount,
@@ -161,6 +197,8 @@
     summarise: summarise,
     compare: compare,
     offerHint: offerHint,
+    onlineSummary: onlineSummary,
+    onlineVsShop: onlineVsShop,
     money: money,
     pct1: pct1,
     UNITS: UNITS

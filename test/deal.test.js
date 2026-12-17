@@ -65,6 +65,41 @@ c = D.compare(
 );
 eq('same price is a draw', c.winner, null);
 
+console.log('online price with delivery');
+let on = D.onlineSummary({ price: 240, delivery: 30, size: 1000, unit: 'g' });
+eq('240 + 30 delivery for 1 kg totals 270', on.total, 270);
+eq('...which is 27 per 100 g', on.unitPrice, 27);
+eq('no delivery fee', D.onlineSummary({ price: 60, delivery: '', size: 500, unit: 'ml' }).unitPrice, 12);
+eq('half a kg at 100', D.onlineSummary({ price: 100, delivery: 0, size: 500, unit: 'g' }).unitPrice, 20);
+eq('per piece', D.onlineSummary({ price: 90, delivery: 0, size: 2, unit: 'pc' }).unitPrice, 45);
+eq('missing price gives nothing', D.onlineSummary({ price: '', delivery: 30, size: 1000, unit: 'g' }).unitPrice, 0);
+
+let v = D.onlineVsShop(
+  D.onlineSummary({ price: 240, delivery: 30, size: 1000, unit: 'g' }),
+  { unitPrice: 10.4, perLabel: '100 g', unit: 'g' }
+);
+eq('online at 27 vs shop at 10.4 is not cheaper', v.cheaper === false ? 1 : 0, 1);
+eq('...the shop pack is 61.5% cheaper, share of the dearer price', v.diffPct, 61.48);
+
+v = D.onlineVsShop(
+  D.onlineSummary({ price: 85, delivery: 0, size: 1000, unit: 'g' }),
+  { unitPrice: 10.4, perLabel: '100 g', unit: 'g' }
+);
+eq('online at 8.5 vs shop at 10.4 is cheaper', v.cheaper === true ? 1 : 0, 1);
+eq('...it is 18.3% cheaper', v.diffPct, 18.27);
+
+v = D.onlineVsShop(
+  D.onlineSummary({ price: 104, delivery: 0, size: 1000, unit: 'g' }),
+  { unitPrice: 10.4, perLabel: '100 g', unit: 'g' }
+);
+eq('same price is a draw', v.same === true && v.cheaper === null ? 1 : 0, 1);
+
+v = D.onlineVsShop(
+  D.onlineSummary({ price: 104, delivery: 0, size: 1000, unit: 'g' }),
+  { unitPrice: 10.4, perLabel: '100 ml', unit: 'ml' }
+);
+eq('different units are refused', v.note.indexOf('different units') >= 0 ? 1 : 0, 1);
+
 console.log('');
 console.log(pass + ' checks passed' + (fail ? ', ' + fail + ' FAILED' : ''));
 process.exit(fail ? 1 : 0);
